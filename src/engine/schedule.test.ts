@@ -440,7 +440,7 @@ describe('analyzeMortgage validation', () => {
   })
 
   it('rejects overlapping recurring windows of either mode', () => {
-    const { validation } = analyzeMortgage({
+    const { validation, result } = analyzeMortgage({
       ...baseForm(),
       recurring: [
         recurringWindow({
@@ -461,6 +461,40 @@ describe('analyzeMortgage validation', () => {
     })
     expect(validation.ok).toBe(false)
     expect(validation.recurringErrors.filter((e) => e.overlap)).toHaveLength(2)
+    expect(result?.modified).toEqual([])
+    expect(result?.modifiedPayoff).toBeNull()
+  })
+
+  it('keeps a finished recurring window while another window is still being edited', () => {
+    const { validation, result } = analyzeMortgage({
+      ...baseForm(),
+      recurring: [
+        recurringWindow({
+          id: 'done',
+          mode: 'payment',
+          start: '2026-01',
+          end: '2026-03',
+          extraAmount: '200',
+        }),
+        recurringWindow({
+          id: 'draft',
+          mode: 'payment',
+          start: '2026-04',
+          end: '20-06',
+          extraAmount: '200',
+        }),
+      ],
+    })
+
+    expect(validation.extrasOk).toBe(false)
+    expect(validation.recurringErrors.some((entry) => entry.id === 'draft' && entry.end)).toBe(
+      true,
+    )
+    const january = result?.modified.find((row) => row.slashDate === '1/2026')
+    const april = result?.modified.find((row) => row.slashDate === '4/2026')
+    expect(january?.extraPayment).toBe(200)
+    expect(april?.extraPayment).toBe(0)
+    expect(result?.interestSaved).toBeGreaterThan(0)
   })
 
   it('allows a payment-driven window adjacent to a goal-driven window', () => {

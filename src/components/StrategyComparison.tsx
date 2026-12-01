@@ -13,7 +13,7 @@ interface StrategyComparisonProps {
 }
 
 function ready(column: StrategyColumn): boolean {
-  return Boolean(column.validation.extrasOk && column.hasPlan && column.result?.modifiedPayoff)
+  return Boolean(column.hasPlan && column.result?.modifiedPayoff)
 }
 
 export function StrategyComparison({
@@ -40,9 +40,10 @@ export function StrategyComparison({
       : null
 
   const payoffText = (column: StrategyColumn): string => {
+    if (column.result?.modifiedPayoff) return formatLong(column.result.modifiedPayoff)
     if (!column.validation.extrasOk) return 'Fix this strategy'
     if (!column.hasPlan) return 'No prepayment yet'
-    return column.result?.modifiedPayoff ? formatLong(column.result.modifiedPayoff) : '—'
+    return '—'
   }
 
   const metric = (column: StrategyColumn, value: string | null): string => {

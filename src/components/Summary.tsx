@@ -16,6 +16,7 @@ interface SummaryProps {
 export function Summary({ result, extrasOk, hasPlan, strategyName }: SummaryProps) {
   const name = strategyName.trim() || 'This strategy'
   const sooner = formatMonthsShortened(result.monthsShortened)
+  const showsPlan = hasPlan && result.modified.length > 0
 
   return (
     <section className="panel" aria-labelledby="plan-heading">
@@ -25,11 +26,11 @@ export function Summary({ result, extrasOk, hasPlan, strategyName }: SummaryProp
           {name} compared with paying only the scheduled P&amp;I from the next payment on — not versus the original note.
         </p>
       </div>
-      {!extrasOk ? (
+      {!showsPlan && !extrasOk ? (
         <div className="banner banner-warn">
           Fix the highlighted extras to see interest that will be saved, payoff acceleration, and the interest savings ratio.
         </div>
-      ) : !hasPlan ? (
+      ) : !showsPlan ? (
         <div className="banner">
           Add a recurring prepayment or lump sum to compare against paying only the scheduled P&amp;I.
         </div>

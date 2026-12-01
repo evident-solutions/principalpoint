@@ -477,16 +477,17 @@ export function validateExtras(
     recurringErrors.length === 0 &&
     lumpErrors.filter((e) => e.month || e.amount || e.duplicate).length === 0
 
+  const applicableRecurring = resolvedRecurring.filter((entry) => !entry.errors.overlap)
+
   return {
     recurringErrors,
     lumpErrors,
-    ranges: extrasOk
-      ? resolvedRecurring.flatMap((entry) => (entry.range ? [entry.range] : []))
-      : [],
-    extraWindows: extrasOk
-      ? resolvedRecurring.flatMap((entry) => (entry.extra ? [entry.extra] : []))
-      : [],
-    lumps: extrasOk ? resolvedLumps : [],
+    ranges: applicableRecurring.flatMap((entry) => (entry.range ? [entry.range] : [])),
+    extraWindows: applicableRecurring.flatMap((entry) => (entry.extra ? [entry.extra] : [])),
+    lumps: resolvedLumps.filter((lump) => {
+      const error = lumpErrors.find((entry) => entry.id === lump.id)
+      return !error?.duplicate
+    }),
     extrasOk,
   }
 }
@@ -611,7 +612,10 @@ function analyzeStrategy(
     ok: extras.extrasOk,
   }
 
-  if (!extras.extrasOk) {
+  const hasApplicableExtras =
+    extras.ranges.length > 0 || extras.extraWindows.length > 0 || extras.lumps.length > 0
+
+  if (!hasApplicableExtras) {
     const summary = summarizeSchedules(ready.baseline, ready.baseline)
     return {
       validation,

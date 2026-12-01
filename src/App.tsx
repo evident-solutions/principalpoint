@@ -69,9 +69,7 @@ export default function App() {
   const activeColumn =
     comparison.columns.find((column) => column.id === selected.id) ?? comparison.columns[0]
   const form = loanForm(planner, selected)
-  const showModified = Boolean(
-    activeColumn?.result && activeColumn.validation.extrasOk && activeColumn.hasPlan,
-  )
+  const showModified = Boolean(activeColumn?.result?.modified.length && activeColumn.hasPlan)
 
   const patchForm = (patch: Partial<FormState>) => {
     setPlanner((current) => {
