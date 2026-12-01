@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { BalanceChart } from './components/BalanceChart.tsx'
 import { CurrentPosition } from './components/CurrentPosition.tsx'
-import { ExtraPlans } from './components/ExtraPlans.tsx'
 import { LoanInputs } from './components/LoanInputs.tsx'
 import { ScheduleTables } from './components/ScheduleTables.tsx'
 import { Strategies } from './components/Strategies.tsx'
@@ -9,7 +8,7 @@ import { StrategyComparison } from './components/StrategyComparison.tsx'
 import { Summary } from './components/Summary.tsx'
 import { createId, defaultPlanner } from './defaults.ts'
 import { compareStrategies } from './engine/validate.ts'
-import type { FormState, PlannerState, StrategyInput, ValidationResult } from './types.ts'
+import type { FormState, PlannerState, StrategyInput } from './types.ts'
 import './App.css'
 
 const loanFields = [
@@ -73,32 +72,28 @@ export default function App() {
   const showModified = Boolean(
     activeColumn?.result && activeColumn.validation.extrasOk && activeColumn.hasPlan,
   )
-  const extrasValidation: ValidationResult = activeColumn?.validation ?? {
-    loanErrors: comparison.loanErrors,
-    recurringErrors: [],
-    lumpErrors: [],
-    loanOk: comparison.loanOk,
-    extrasOk: false,
-    ok: false,
-  }
 
   const patchForm = (patch: Partial<FormState>) => {
     setPlanner((current) => {
-      const next: PlannerState = { ...current, strategies: current.strategies }
+      const next: PlannerState = { ...current }
       for (const key of loanFields) {
         if (patch[key] !== undefined) next[key] = patch[key]
       }
-      if (patch.recurring !== undefined || patch.lumps !== undefined) {
-        next.strategies = current.strategies.map((strategy) => {
-          if (strategy.id !== current.activeStrategyId) return strategy
-          const updated: StrategyInput = { ...strategy }
-          if (patch.recurring !== undefined) updated.recurring = patch.recurring
-          if (patch.lumps !== undefined) updated.lumps = patch.lumps
-          return updated
-        })
-      }
       return next
     })
+  }
+
+  const patchStrategy = (
+    id: string,
+    patch: Partial<Pick<StrategyInput, 'recurring' | 'lumps'>>,
+  ) => {
+    setPlanner((current) => ({
+      ...current,
+      activeStrategyId: id,
+      strategies: current.strategies.map((strategy) =>
+        strategy.id === id ? { ...strategy, ...patch } : strategy,
+      ),
+    }))
   }
 
   const selectStrategy = (id: string) => {
@@ -174,18 +169,14 @@ export default function App() {
           <LoanInputs form={form} errors={comparison.loanErrors} onChange={patchForm} />
           <Strategies
             strategies={planner.strategies}
+            columns={comparison.columns}
             activeStrategyId={selected.id}
             onSelect={selectStrategy}
             onRename={renameStrategy}
             onAdd={addStrategy}
             onDuplicate={duplicateStrategy}
             onRemove={removeStrategy}
-          />
-          <ExtraPlans
-            form={form}
-            validation={extrasValidation}
-            result={showModified ? activeColumn?.result ?? null : null}
-            onChange={patchForm}
+            onChangePlan={patchStrategy}
           />
         </form>
 

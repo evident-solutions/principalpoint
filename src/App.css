@@ -47,6 +47,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
 }
 
 .panel {
@@ -63,6 +64,7 @@
 
 .panel-header h2,
 .plan-card h3,
+.plan-card h4,
 .stat-kicker {
   color: #13201f;
 }
@@ -236,7 +238,8 @@
   margin-bottom: 10px;
 }
 
-.plan-card h3 {
+.plan-card h3,
+.plan-card h4 {
   font-size: 1rem;
 }
 
@@ -278,25 +281,73 @@
   background: rgba(29, 79, 74, 0.08);
 }
 
-.strategy-row {
+.strategy-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.strategy-head input {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #d7d0c1;
+  border-radius: 10px;
+  background: #fffdf8;
+  outline: none;
+}
+
+.strategy-head input:focus {
+  border-color: #1d4f4a;
+  box-shadow: 0 0 0 3px rgba(29, 79, 74, 0.16);
+}
+
+.strategy-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px 8px;
   align-items: center;
 }
 
-.strategy-row input {
-  flex: 1;
-  min-width: 8rem;
-}
-
 .strategy-card {
-  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #fffcf7;
 }
 
 .strategy-card.is-selected {
   border-color: #1d4f4a;
   box-shadow: inset 3px 0 0 #1d4f4a;
+}
+
+.strategy-status {
+  padding: 4px 8px;
+  color: #1d4f4a;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.strategy-subsection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid #e4dccb;
+  padding-top: 12px;
+}
+
+.strategy-subsection .panel-header {
+  margin-bottom: 0;
+}
+
+.strategy-subsection .card-list {
+  margin-bottom: 0;
+}
+
+.strategy-card .plan-card {
+  background: #f7f2e8;
 }
 
 .compare-scroll {

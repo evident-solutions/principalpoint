@@ -5,17 +5,18 @@ import { isSameMonth, parseYearMonth } from '../engine/dates.ts'
 import { formatMoney } from '../engine/format.ts'
 import type {
   CalculationResult,
-  FormState,
   LumpSumInput,
   RecurringWindowInput,
   ValidationResult,
 } from '../types.ts'
 
 interface ExtraPlansProps {
-  form: FormState
+  idPrefix: string
+  recurring: RecurringWindowInput[]
+  lumps: LumpSumInput[]
   validation: ValidationResult
   result: CalculationResult | null
-  onChange: (patch: Partial<FormState>) => void
+  onChange: (patch: { recurring?: RecurringWindowInput[]; lumps?: LumpSumInput[] }) => void
 }
 
 function recurringError(validation: ValidationResult, id: string) {
@@ -38,44 +39,47 @@ function extraHint(
   return `Extra required in ${row.dateLabel}: ${formatMoney(row.extraPayment)} (this amount changes as interest falls).`
 }
 
-export function ExtraPlans({ form, validation, result, onChange }: ExtraPlansProps) {
+export function ExtraPlans({
+  idPrefix,
+  recurring,
+  lumps,
+  validation,
+  result,
+  onChange,
+}: ExtraPlansProps) {
   const updateRecurring = (id: string, patch: Partial<RecurringWindowInput>) => {
     onChange({
-      recurring: form.recurring.map((window) =>
-        window.id === id ? { ...window, ...patch } : window,
-      ),
+      recurring: recurring.map((window) => (window.id === id ? { ...window, ...patch } : window)),
     })
   }
 
   const updateLump = (id: string, patch: Partial<LumpSumInput>) => {
     onChange({
-      lumps: form.lumps.map((lump) => (lump.id === id ? { ...lump, ...patch } : lump)),
+      lumps: lumps.map((lump) => (lump.id === id ? { ...lump, ...patch } : lump)),
     })
   }
 
   return (
     <>
-      <section className="panel" aria-labelledby="recurring-heading">
+      <section className="strategy-subsection" aria-labelledby={`${idPrefix}-recurring-heading`}>
         <div className="panel-header">
-          <h2 id="recurring-heading">Recurring prepayments</h2>
-          <p>
-            Each window is one monthly stream. Payment-driven is a fixed extra each month. Goal-driven is the total principal applied each month, contractual plus extra.
-          </p>
+          <h3 id={`${idPrefix}-recurring-heading`}>Recurring prepayments</h3>
+          <p>A fixed extra each month, or a goal for total principal applied that month.</p>
         </div>
         <div className="card-list">
-          {form.recurring.map((window, index) => {
+          {recurring.map((window, index) => {
             const errors = recurringError(validation, window.id)
             const hint = extraHint(result, window)
             return (
               <article className="plan-card" key={window.id}>
                 <div className="plan-card-top">
-                  <h3>Window {index + 1}</h3>
+                  <h4>Window {index + 1}</h4>
                   <button
                     type="button"
                     className="link-btn"
                     onClick={() =>
                       onChange({
-                        recurring: form.recurring.filter((item) => item.id !== window.id),
+                        recurring: recurring.filter((item) => item.id !== window.id),
                       })
                     }
                   >
@@ -179,7 +183,7 @@ export function ExtraPlans({ form, validation, result, onChange }: ExtraPlansPro
           onClick={() =>
             onChange({
               recurring: [
-                ...form.recurring,
+                ...recurring,
                 {
                   id: createId(),
                   mode: 'payment',
@@ -196,24 +200,24 @@ export function ExtraPlans({ form, validation, result, onChange }: ExtraPlansPro
         </button>
       </section>
 
-      <section className="panel" aria-labelledby="lumps-heading">
+      <section className="strategy-subsection" aria-labelledby={`${idPrefix}-lumps-heading`}>
         <div className="panel-header">
-          <h2 id="lumps-heading">One-time lump sums</h2>
+          <h3 id={`${idPrefix}-lumps-heading`}>One-time lump sums</h3>
           <p>Applied entirely to principal in the chosen month, on top of that month’s other payments.</p>
         </div>
         <div className="card-list">
-          {form.lumps.map((lump, index) => {
+          {lumps.map((lump, index) => {
             const errors = lumpError(validation, lump.id)
             return (
               <article className="plan-card" key={lump.id}>
                 <div className="plan-card-top">
-                  <h3>Lump sum {index + 1}</h3>
+                  <h4>Lump sum {index + 1}</h4>
                   <button
                     type="button"
                     className="link-btn"
                     onClick={() =>
                       onChange({
-                        lumps: form.lumps.filter((item) => item.id !== lump.id),
+                        lumps: lumps.filter((item) => item.id !== lump.id),
                       })
                     }
                   >
@@ -256,7 +260,7 @@ export function ExtraPlans({ form, validation, result, onChange }: ExtraPlansPro
           className="ghost-btn"
           onClick={() =>
             onChange({
-              lumps: [...form.lumps, { id: createId(), month: '', amount: '' }],
+              lumps: [...lumps, { id: createId(), month: '', amount: '' }],
             })
           }
         >
