@@ -198,18 +198,6 @@ export default function App() {
         <main className="results">
           {comparison.loanOk && activeColumn?.result ? (
             <>
-              <div className="results-toolbar">
-                <button
-                  type="button"
-                  className="ghost-btn"
-                  onClick={() => {
-                    setReportGeneratedAt(new Date())
-                    window.scrollTo(0, 0)
-                  }}
-                >
-                  Generate report
-                </button>
-              </div>
               <CurrentPosition result={activeColumn.result} />
               {comparison.columns.length >= 2 ? (
                 <StrategyComparison
@@ -223,6 +211,10 @@ export default function App() {
                 extrasOk={activeColumn.validation.extrasOk}
                 hasPlan={activeColumn.hasPlan}
                 strategyName={selected.name}
+                onGenerateReport={() => {
+                  setReportGeneratedAt(new Date())
+                  window.scrollTo(0, 0)
+                }}
               />
               <BalanceChart result={activeColumn.result} showModified={showModified} />
               <ScheduleTables

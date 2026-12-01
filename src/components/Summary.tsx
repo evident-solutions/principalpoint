@@ -11,9 +11,16 @@ interface SummaryProps {
   extrasOk: boolean
   hasPlan: boolean
   strategyName: string
+  onGenerateReport: () => void
 }
 
-export function Summary({ result, extrasOk, hasPlan, strategyName }: SummaryProps) {
+export function Summary({
+  result,
+  extrasOk,
+  hasPlan,
+  strategyName,
+  onGenerateReport,
+}: SummaryProps) {
   const name = strategyName.trim() || 'This strategy'
   const sooner = formatMonthsShortened(result.monthsShortened)
   const showsPlan = hasPlan && result.modified.length > 0
@@ -21,7 +28,12 @@ export function Summary({ result, extrasOk, hasPlan, strategyName }: SummaryProp
   return (
     <section className="panel" aria-labelledby="plan-heading">
       <div className="panel-header">
-        <h2 id="plan-heading">What this plan changes</h2>
+        <div className="panel-header-row summary-header">
+          <h2 id="plan-heading">What this plan changes</h2>
+          <button type="button" className="ghost-btn" onClick={onGenerateReport}>
+            Generate report
+          </button>
+        </div>
         <p>
           {name} compared with paying only the scheduled P&amp;I from the next payment on — not versus the original note.
         </p>

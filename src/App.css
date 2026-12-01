@@ -50,11 +50,6 @@
   min-width: 0;
 }
 
-.results-toolbar {
-  display: flex;
-  justify-content: flex-end;
-}
-
 .panel {
   background: #fffcf7;
   border: 1px solid #e4dccb;
@@ -94,6 +89,19 @@
   gap: 12px;
   align-items: flex-end;
   flex-wrap: wrap;
+}
+
+.summary-header {
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.summary-header h2 {
+  margin-bottom: 0;
+}
+
+.summary-header .ghost-btn {
+  flex-shrink: 0;
 }
 
 .field-grid {
