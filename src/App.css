@@ -50,6 +50,11 @@
   min-width: 0;
 }
 
+.results-toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
 .panel {
   background: #fffcf7;
   border: 1px solid #e4dccb;

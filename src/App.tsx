@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { BalanceChart } from './components/BalanceChart.tsx'
 import { CurrentPosition } from './components/CurrentPosition.tsx'
 import { LoanInputs } from './components/LoanInputs.tsx'
+import { Report } from './components/Report.tsx'
 import { ScheduleTables } from './components/ScheduleTables.tsx'
 import { Strategies } from './components/Strategies.tsx'
 import { StrategyComparison } from './components/StrategyComparison.tsx'
@@ -61,6 +62,7 @@ function clonePieces(strategy: StrategyInput): Pick<StrategyInput, 'recurring' |
 
 export default function App() {
   const [planner, setPlanner] = useState<PlannerState>(defaultPlanner)
+  const [reportGeneratedAt, setReportGeneratedAt] = useState<Date | null>(null)
   const selected = activeStrategy(planner)
   const comparison = useMemo(
     () => compareStrategies(loanForm(planner, selected), planner.strategies),
@@ -152,6 +154,21 @@ export default function App() {
     })
   }
 
+  if (reportGeneratedAt && comparison.loanOk && activeColumn?.result) {
+    return (
+      <Report
+        strategyName={selected.name}
+        generatedAt={reportGeneratedAt}
+        annualRatePercent={planner.annualRatePercent}
+        strategy={selected}
+        validation={activeColumn.validation}
+        result={activeColumn.result}
+        onBack={() => setReportGeneratedAt(null)}
+        onPrint={() => window.print()}
+      />
+    )
+  }
+
   return (
     <div className="app">
       <header className="hero">
@@ -181,6 +198,18 @@ export default function App() {
         <main className="results">
           {comparison.loanOk && activeColumn?.result ? (
             <>
+              <div className="results-toolbar">
+                <button
+                  type="button"
+                  className="ghost-btn"
+                  onClick={() => {
+                    setReportGeneratedAt(new Date())
+                    window.scrollTo(0, 0)
+                  }}
+                >
+                  Generate report
+                </button>
+              </div>
               <CurrentPosition result={activeColumn.result} />
               {comparison.columns.length >= 2 ? (
                 <StrategyComparison

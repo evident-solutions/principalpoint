@@ -1,0 +1,165 @@
+.report {
+  width: min(1100px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 24px 0 64px;
+  color: #13201f;
+  page: report;
+}
+
+.report-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.report-sheet {
+  background: #fffcf7;
+  border: 1px solid #e4dccb;
+  border-radius: 18px;
+  padding: 28px 28px 32px;
+}
+
+.report h1 {
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  line-height: 1.1;
+  margin-top: 8px;
+}
+
+.report-date,
+.report-note,
+.report-footer {
+  color: #5c564c;
+  line-height: 1.45;
+}
+
+.report-date {
+  margin-top: 6px;
+}
+
+.report h2 {
+  font-size: 1.2rem;
+  margin: 22px 0 10px;
+}
+
+.fact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 28px;
+  margin: 0;
+}
+
+.fact {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid #e4dccb;
+  padding: 7px 0;
+}
+
+.fact dt {
+  color: #5c564c;
+}
+
+.fact dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  text-align: right;
+}
+
+.plan-lines {
+  margin: 0;
+  padding-left: 1.15rem;
+}
+
+.plan-lines li + li {
+  margin-top: 4px;
+}
+
+.report-note {
+  margin-bottom: 8px;
+}
+
+.report-table-wrap {
+  overflow: auto;
+  border: 1px solid #e4dccb;
+  border-radius: 12px;
+}
+
+.report table {
+  table-layout: fixed;
+  font-size: 0.68rem;
+}
+
+.report th,
+.report td {
+  padding: 5px 4px;
+  white-space: normal;
+}
+
+.report td {
+  white-space: nowrap;
+}
+
+.report th:first-child,
+.report td:first-child,
+.report thead th {
+  position: static;
+}
+
+.report-footer {
+  margin-top: 18px;
+  font-size: 0.85rem;
+}
+
+@page report {
+  size: letter landscape;
+  margin: 0.5in;
+}
+
+@media (max-width: 700px) {
+  .fact-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .report {
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+
+  .report-toolbar {
+    display: none;
+  }
+
+  .report-sheet {
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    padding: 0;
+  }
+
+  .report table {
+    font-size: 8.5pt;
+  }
+
+  .report thead {
+    display: table-header-group;
+  }
+
+  .report tr {
+    break-inside: avoid;
+  }
+
+  .report-table-wrap {
+    overflow: visible;
+    border: 0;
+  }
+}
