@@ -6,23 +6,23 @@ export function createId(): string {
 }
 
 export function defaultForm(): FormState {
-  const originalPrincipal = 420_000
+  const originalPrincipal = 445_500
   const termMonths = 360
-  const rate = 6.5
-  const escrow = 450
+  const rate = 6.875
+  const escrow = 931.71
   const pi = centsToDollars(
     monthlyPiPaymentCents(dollarsToCents(originalPrincipal), rate, termMonths),
   )
 
   return {
-    balance: '340000',
+    balance: '250000',
     annualRatePercent: String(rate),
     scheduledPayment: (pi + escrow).toFixed(2),
     escrow: String(escrow),
-    nextPayment: '2026-09',
+    nextPayment: '2027-01',
     originalPrincipal: String(originalPrincipal),
     originalTermYears: '30',
-    firstPayment: '2016-09',
+    firstPayment: '2024-04',
     recurring: [
       {
         id: createId(),
